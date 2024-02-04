@@ -127,8 +127,8 @@ class NewsViewModel(app: Application, val newsRepository: NewsRepository): Andro
             }
         } catch (t: Throwable) {
             when(t) {
-                is IOException -> headlines.postValue(Resource.Error("Unable to connect"))
-                else -> headlines.postValue((Resource.Error("No Signal")))
+                is IOException -> searchNews.postValue(Resource.Error("Unable to connect"))
+                else -> searchNews.postValue((Resource.Error("No Signal")))
             }
         }
     }
