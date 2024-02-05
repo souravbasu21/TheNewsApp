@@ -22,7 +22,7 @@ This News App is a comprehensive Android application developed using Kotlin in A
 
 1. **Clone the repository** to your local machine.
 2. **Open the project** in Android Studio.
-3. **Insert your API key** in the appropriate place within the codebase. Typically, this would be in a network module or as part of your Retrofit configuration.
+3. **Replace your API key** on the file **Constants.kt** located under app/src/main/java/com/example/thenewsapp/util.
 4. **Build the project** and run on an emulator or a physical device.
 
 ## Usage
