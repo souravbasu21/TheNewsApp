@@ -2,7 +2,7 @@
 
 ## Overview
 
-This News App is a comprehensive Android application developed using Kotlin in Android Studio, showcasing the implementation of modern development techniques and libraries. It utilizes the MVVM architecture, coroutines for asynchronous tasks, Room database for local data storage, the Navigation Component for seamless user navigation, and Retrofit for network requests. The app fetches real-time news feeds using the News API.
+This News App is a comprehensive Android application developed using Kotlin in Android Studio, showcasing the implementation of modern development techniques and libraries. It utilizes the MVVM architecture, coroutines for asynchronous tasks, Room database for local data storage, the Navigation Component for seamless user navigation, and Retrofit for network API requests. The app fetches real-time news feeds using the News API.
 
 ## Features
 
