@@ -2,8 +2,9 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="purple">#593c8f</color>
-    <color name="yellow">#ffc000</color>
-    <color name="teal">#32BAAE</color>
+    <color name="news_red">#B80000</color>
+    <color name="news_red_dark">#8F0000</color>
+    <color name="news_accent">#F2C94C</color>
+    <color name="news_ink">#1F1F1F</color>
     <color name="red">#D0011B</color>
 </resources>

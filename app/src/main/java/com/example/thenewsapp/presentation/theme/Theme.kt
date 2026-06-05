@@ -5,10 +5,12 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple,
-    secondary = Teal,
-    tertiary = Yellow,
-    error = Red,
+    primary = NewsRed,
+    onPrimary = androidx.compose.ui.graphics.Color.White,
+    primaryContainer = NewsRedDark,
+    secondary = NewsInk,
+    tertiary = NewsAccent,
+    error = ErrorRed,
     background = SurfaceLight
 )
 
