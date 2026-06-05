@@ -1,19 +1,19 @@
 package com.example.thenewsapp.data.local
 
+import android.content.ContentValues
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [ArticleEntity::class],
-    version = 2,
+    version = 4,
     exportSchema = false
 )
-@TypeConverters(Converters::class)
 abstract class ArticleDatabase : RoomDatabase() {
     abstract fun getArticleDao(): ArticleDao
 
@@ -21,51 +21,91 @@ abstract class ArticleDatabase : RoomDatabase() {
         @Volatile
         private var instance: ArticleDatabase? = null
         private val LOCK = Any()
-        private val MIGRATION_1_2 = object : Migration(1, 2) {
+
+        private fun createLeanArticlesTable(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE IF NOT EXISTS articles_new (
+                    url TEXT NOT NULL PRIMARY KEY,
+                    description TEXT,
+                    publishedAt TEXT,
+                    sourceName TEXT,
+                    title TEXT,
+                    urlToImage TEXT
+                )
+                """.trimIndent()
+            )
+        }
+
+        private fun copyLegacyArticles(db: SupportSQLiteDatabase) {
+            db.query(
+                "SELECT description, publishedAt, source, title, url, urlToImage FROM articles"
+            ).use { cursor ->
+                val descriptionIndex = cursor.getColumnIndex("description")
+                val publishedAtIndex = cursor.getColumnIndex("publishedAt")
+                val sourceIndex = cursor.getColumnIndex("source")
+                val titleIndex = cursor.getColumnIndex("title")
+                val urlIndex = cursor.getColumnIndex("url")
+                val urlToImageIndex = cursor.getColumnIndex("urlToImage")
+
+                while (cursor.moveToNext()) {
+                    val url = cursor.getNullableString(urlIndex)
+                    if (url.isNullOrBlank()) continue
+
+                    val values = ContentValues().apply {
+                        put("url", url)
+                        put("description", cursor.getNullableString(descriptionIndex))
+                        put("publishedAt", cursor.getNullableString(publishedAtIndex))
+                        put("sourceName", cursor.getNullableString(sourceIndex).toSourceName())
+                        put("title", cursor.getNullableString(titleIndex))
+                        put("urlToImage", cursor.getNullableString(urlToImageIndex))
+                    }
+                    db.insert("articles_new", SQLiteDatabase.CONFLICT_REPLACE, values)
+                }
+            }
+        }
+
+        private fun android.database.Cursor.getNullableString(index: Int): String? {
+            return if (index >= 0 && !isNull(index)) getString(index) else null
+        }
+
+        private fun String?.toSourceName(): String? {
+            if (isNullOrBlank()) return null
+            val nameMarker = "\"name\":\""
+            val nameStart = indexOf(nameMarker)
+            if (nameStart == -1) return this
+
+            val valueStart = nameStart + nameMarker.length
+            val valueEnd = indexOf('"', startIndex = valueStart)
+            return if (valueEnd > valueStart) substring(valueStart, valueEnd) else this
+        }
+
+        private fun replaceArticlesTable(db: SupportSQLiteDatabase) {
+            db.execSQL("DROP TABLE articles")
+            db.execSQL("ALTER TABLE articles_new RENAME TO articles")
+        }
+
+        private val MIGRATION_1_4 = object : Migration(1, 4) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL(
-                    """
-                    CREATE TABLE IF NOT EXISTS articles_new (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        author TEXT,
-                        content TEXT,
-                        description TEXT,
-                        publishedAt TEXT,
-                        source TEXT,
-                        title TEXT,
-                        url TEXT,
-                        urlToImage TEXT
-                    )
-                    """.trimIndent()
-                )
-                db.execSQL(
-                    """
-                    INSERT INTO articles_new (
-                        id,
-                        author,
-                        content,
-                        description,
-                        publishedAt,
-                        source,
-                        title,
-                        url,
-                        urlToImage
-                    )
-                    SELECT
-                        id,
-                        author,
-                        content,
-                        description,
-                        publishedAt,
-                        source,
-                        title,
-                        url,
-                        urlToImage
-                    FROM articles
-                    """.trimIndent()
-                )
-                db.execSQL("DROP TABLE articles")
-                db.execSQL("ALTER TABLE articles_new RENAME TO articles")
+                createLeanArticlesTable(db)
+                copyLegacyArticles(db)
+                replaceArticlesTable(db)
+            }
+        }
+
+        private val MIGRATION_2_4 = object : Migration(2, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                createLeanArticlesTable(db)
+                copyLegacyArticles(db)
+                replaceArticlesTable(db)
+            }
+        }
+
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                createLeanArticlesTable(db)
+                copyLegacyArticles(db)
+                replaceArticlesTable(db)
             }
         }
 
@@ -81,7 +121,7 @@ abstract class ArticleDatabase : RoomDatabase() {
                 ArticleDatabase::class.java,
                 "article_db.db"
             )
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_4, MIGRATION_2_4, MIGRATION_3_4)
                 .build()
     }
 }

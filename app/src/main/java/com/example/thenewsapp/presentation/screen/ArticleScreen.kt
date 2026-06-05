@@ -34,7 +34,7 @@ fun ArticleScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(text = article?.source?.name ?: "Article") },
+                title = { Text(text = article?.sourceName ?: "Article") },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
@@ -56,7 +56,7 @@ fun ArticleScreen(
             }
         }
     ) { paddingValues ->
-        val url = article?.url
+        val url = article?.articleUrl
         if (url.isNullOrBlank()) {
             Box(
                 modifier = Modifier

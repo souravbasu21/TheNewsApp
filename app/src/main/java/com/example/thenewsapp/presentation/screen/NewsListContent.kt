@@ -22,30 +22,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.thenewsapp.domain.model.Article
-import com.example.thenewsapp.domain.model.NewsResponse
 import com.example.thenewsapp.presentation.common.Constants
 import com.example.thenewsapp.presentation.common.Resource
 
 @Composable
 fun NewsListContent(
-    resource: Resource<NewsResponse>?,
-    page: Int,
+    resource: Resource<List<Article>>?,
+    hasMoreArticles: Boolean,
     paddingValues: PaddingValues,
     onArticleClick: (Article) -> Unit,
     onLoadMore: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val articles = resource?.data?.articles.orEmpty()
+    val articles = resource?.data.orEmpty()
     val isLoading = resource is Resource.Loading
     val isError = resource is Resource.Error
     val listState = rememberLazyListState()
     val shouldLoadMore by rememberShouldLoadMore(listState, articles.size, isLoading, isError)
 
     LaunchedEffect(shouldLoadMore) {
-        val totalResults = resource?.data?.totalResults ?: 0
-        val totalPages = totalResults / Constants.QUERY_PAGE_SIZE + 2
-        if (shouldLoadMore && page < totalPages) {
+        if (shouldLoadMore && hasMoreArticles) {
             onLoadMore()
         }
     }
@@ -63,7 +60,7 @@ fun NewsListContent(
         ) {
             items(
                 items = articles,
-                key = { article -> article.url ?: article.hashCode() }
+                key = { article -> article.articleUrl ?: article.hashCode() }
             ) { article ->
                 ArticleListItem(article = article, onClick = onArticleClick)
             }

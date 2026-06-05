@@ -60,7 +60,7 @@ fun SearchScreen(
 
         NewsListContent(
             resource = searchNews.value,
-            page = newsViewModel.searchNewsPage,
+            hasMoreArticles = newsViewModel.hasMoreSearchResults,
             paddingValues = PaddingValues(),
             onArticleClick = onArticleClick,
             onLoadMore = {

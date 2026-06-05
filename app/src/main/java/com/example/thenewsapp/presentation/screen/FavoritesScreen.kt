@@ -54,7 +54,7 @@ fun FavoritesScreen(
     ) {
         items(
             items = articles.value,
-            key = { article -> article.url ?: article.hashCode() }
+            key = { article -> article.articleUrl ?: article.hashCode() }
         ) { article ->
             Column {
                 ArticleListItem(article = article, onClick = onArticleClick)

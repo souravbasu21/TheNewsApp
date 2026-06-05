@@ -46,14 +46,14 @@ fun ArticleListItem(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             ArticleImage(
-                imageUrl = article.urlToImage,
+                imageUrl = article.imageUrl,
                 modifier = Modifier
                     .size(104.dp)
                     .clip(RoundedCornerShape(8.dp))
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = article.source?.name.orEmpty(),
+                    text = article.sourceName.orEmpty(),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                     maxLines = 1,

@@ -16,7 +16,7 @@ fun HeadlinesScreen(
 
     NewsListContent(
         resource = headlines.value,
-        page = newsViewModel.headlinesPage,
+        hasMoreArticles = newsViewModel.hasMoreHeadlines,
         paddingValues = paddingValues,
         onArticleClick = onArticleClick,
         onLoadMore = { newsViewModel.getHeadlines("us") },

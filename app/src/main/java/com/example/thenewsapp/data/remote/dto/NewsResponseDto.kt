@@ -1,7 +1,5 @@
 package com.example.thenewsapp.data.remote.dto
 
 data class NewsResponseDto(
-    val articles: List<ArticleDto>?,
-    val status: String?,
-    val totalResults: Int?
+    val articles: List<ArticleDto>?
 )
