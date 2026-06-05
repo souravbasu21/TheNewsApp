@@ -1,38 +1,59 @@
-# News App README
+# The News App
 
-## Overview
+An Android news application written in Kotlin. The app fetches headlines and search results from NewsAPI, lets users save favorite articles locally, and displays full articles in an in-app WebView.
 
-This News App is a comprehensive Android application developed using Kotlin in Android Studio, showcasing the implementation of modern development techniques and libraries. It utilizes the MVVM architecture, coroutines for asynchronous tasks, Room database for local data storage, the Navigation Component for seamless user navigation, and Retrofit for network API requests. The app fetches real-time news feeds using the News API.
+## Architecture
 
-## Features
+The project follows Clean Architecture with three top-level packages under `com.example.thenewsapp`:
 
-- **MVVM Architecture**: Ensures a clean separation of concerns, with a robust and scalable structure.
-- **Coroutines**: Manages background tasks efficiently, improving app performance and user experience.
-- **Room Database**: Provides a robust and straightforward way to cache data locally for offline access.
-- **Navigation Component**: Facilitates in-app navigation, offering a more organized and manageable way to handle user movement through the app.
-- **Retrofit**: Handles network operations, enabling easy communication with the News API for fetching news articles.
+- `data`: Retrofit API, DTOs, Room database, entities, mappers, and repository implementation.
+- `domain`: business models, repository contract, and use cases.
+- `presentation`: Jetpack Compose UI, navigation, theme, screen state helpers, and ViewModel.
 
-## Prerequisites
+This keeps framework and data-source details out of the domain layer while allowing the presentation layer to depend on domain use cases instead of concrete data implementations.
 
-- **Android Studio**: The latest version of Android Studio is recommended for development.
-- **Kotlin**: The app is written entirely in Kotlin.
-- **News API Key**: You need to obtain a free API key from [NewsAPI.org](https://newsapi.org/) to fetch news feeds.
+## UI
+
+The UI is built with Jetpack Compose and Material 3. XML layouts, fragments, RecyclerView adapters, Safe Args, and XML navigation have been replaced with Compose screens and Navigation Compose.
+
+Main screens:
+
+- Headlines
+- Search
+- Favorites
+- Article detail WebView
+
+## Tech Stack
+
+- Kotlin
+- Jetpack Compose
+- Material 3
+- Navigation Compose
+- ViewModel and StateFlow
+- Coroutines
+- Retrofit and Gson
+- Room
+- Glide
+- KSP
 
 ## Setup
 
-1. **Clone the repository** to your local machine.
-2. **Open the project** in Android Studio.
-3. **Replace your API key** on the file **Constants.kt** located under app/src/main/java/com/example/thenewsapp/util.
-4. **Build the project** and run on an emulator or a physical device.
+1. Clone the repository.
+2. Open the project in Android Studio.
+3. Add your NewsAPI key in:
 
-## Usage
+```text
+app/src/main/java/com/example/thenewsapp/data/remote/ApiConstants.kt
+```
 
-The app features multiple tabs for different news categories such as headlines, favorites, and search. Users can view detailed news articles, save favorites, and perform searches on news topics of interest.
+4. Build and run the app on an emulator or physical device.
 
-## Contributions
+## Build
 
-Contributions are welcome! If you have suggestions for improvements or bug fixes, please feel free to make a pull request or open an issue.
+```powershell
+.\gradlew.bat assembleDebug
+```
 
-## License
+## Notes
 
-This project is open-sourced under the MIT License. See the LICENSE file for more details
+The app currently uses a lightweight manual dependency setup inside `NewsActivity`. A future improvement would be adding dependency injection with Hilt or Koin.
