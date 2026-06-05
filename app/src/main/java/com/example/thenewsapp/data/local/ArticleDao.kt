@@ -15,6 +15,6 @@ interface ArticleDao {
     @Query("SELECT * FROM articles")
     fun getAllArticles(): Flow<List<ArticleEntity>>
 
-    @Delete
-    suspend fun deleteArticle(article: ArticleEntity)
+    @Query("DELETE FROM articles WHERE url = :url")
+    suspend fun deleteArticleByUrl(url: String)
 }

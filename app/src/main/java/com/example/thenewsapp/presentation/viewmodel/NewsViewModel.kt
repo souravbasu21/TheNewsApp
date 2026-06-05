@@ -7,7 +7,6 @@ import android.net.NetworkCapabilities
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.thenewsapp.domain.model.Article
-import com.example.thenewsapp.domain.model.NewsResponse
 import com.example.thenewsapp.domain.usecase.NewsUseCases
 import com.example.thenewsapp.presentation.common.Resource
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,17 +22,21 @@ class NewsViewModel(
     private val newsUseCases: NewsUseCases
 ) : AndroidViewModel(app) {
 
-    private val _headlines = MutableStateFlow<Resource<NewsResponse>>(Resource.Loading())
-    val headlines: StateFlow<Resource<NewsResponse>> = _headlines.asStateFlow()
+    private val _headlines = MutableStateFlow<Resource<List<Article>>>(Resource.Loading())
+    val headlines: StateFlow<Resource<List<Article>>> = _headlines.asStateFlow()
     var headlinesPage = 1
         private set
-    private var headlinesResponse: NewsResponse? = null
+    private val headlinesArticles = mutableListOf<Article>()
+    var hasMoreHeadlines = true
+        private set
 
-    private val _searchNews = MutableStateFlow<Resource<NewsResponse>?>(null)
-    val searchNews: StateFlow<Resource<NewsResponse>?> = _searchNews.asStateFlow()
+    private val _searchNews = MutableStateFlow<Resource<List<Article>>?>(null)
+    val searchNews: StateFlow<Resource<List<Article>>?> = _searchNews.asStateFlow()
     var searchNewsPage = 1
         private set
-    private var searchNewsResponse: NewsResponse? = null
+    private val searchArticles = mutableListOf<Article>()
+    var hasMoreSearchResults = true
+        private set
     private var newSearchQuery: String? = null
     private var oldSearchQuery: String? = null
 
@@ -67,26 +70,26 @@ class NewsViewModel(
         newsUseCases.deleteArticleFromFavorites(article)
     }
 
-    private fun handleHeadlinesResponse(resultResponse: NewsResponse): Resource<NewsResponse> {
+    private fun handleHeadlinesResponse(resultResponse: List<Article>): Resource<List<Article>> {
+        hasMoreHeadlines = resultResponse.isNotEmpty()
         headlinesPage++
-        if (headlinesResponse == null) {
-            headlinesResponse = resultResponse
-        } else {
-            headlinesResponse?.articles?.addAll(resultResponse.articles)
-        }
-        return Resource.Success(headlinesResponse ?: resultResponse)
+        headlinesArticles.addAll(resultResponse)
+        return Resource.Success(headlinesArticles.toList())
     }
 
-    private fun handleSearchNewsResponse(resultResponse: NewsResponse): Resource<NewsResponse> {
-        if (searchNewsResponse == null || newSearchQuery != oldSearchQuery) {
+    private fun handleSearchNewsResponse(resultResponse: List<Article>): Resource<List<Article>> {
+        if (newSearchQuery != oldSearchQuery) {
             searchNewsPage = 2
+            hasMoreSearchResults = resultResponse.isNotEmpty()
             oldSearchQuery = newSearchQuery
-            searchNewsResponse = resultResponse
+            searchArticles.clear()
+            searchArticles.addAll(resultResponse)
         } else {
+            hasMoreSearchResults = resultResponse.isNotEmpty()
             searchNewsPage++
-            searchNewsResponse?.articles?.addAll(resultResponse.articles)
+            searchArticles.addAll(resultResponse)
         }
-        return Resource.Success(searchNewsResponse ?: resultResponse)
+        return Resource.Success(searchArticles.toList())
     }
 
     private fun hasInternetConnection(context: Context): Boolean {

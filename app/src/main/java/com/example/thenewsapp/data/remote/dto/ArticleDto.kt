@@ -1,8 +1,6 @@
 package com.example.thenewsapp.data.remote.dto
 
 data class ArticleDto(
-    val author: String?,
-    val content: String?,
     val description: String?,
     val publishedAt: String?,
     val source: SourceDto?,
