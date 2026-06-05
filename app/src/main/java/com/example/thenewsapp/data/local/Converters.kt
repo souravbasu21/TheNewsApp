@@ -2,6 +2,7 @@ package com.example.thenewsapp.data.local
 
 import androidx.room.TypeConverter
 import com.google.gson.Gson
+import com.google.gson.JsonSyntaxException
 
 class Converters {
     private val gson = Gson()
@@ -13,6 +14,12 @@ class Converters {
 
     @TypeConverter
     fun toSource(sourceJson: String?): SourceEntity? {
-        return sourceJson?.let { gson.fromJson(it, SourceEntity::class.java) }
+        if (sourceJson.isNullOrBlank()) return null
+
+        return try {
+            gson.fromJson(sourceJson, SourceEntity::class.java)
+        } catch (exception: JsonSyntaxException) {
+            SourceEntity(id = null, name = sourceJson)
+        }
     }
 }
