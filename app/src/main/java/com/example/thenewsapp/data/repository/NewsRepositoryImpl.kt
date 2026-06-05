@@ -1,7 +1,8 @@
 package com.example.thenewsapp.data.repository
 
 import com.example.thenewsapp.data.local.ArticleDao
-import com.example.thenewsapp.data.local.toEntity
+import com.example.thenewsapp.data.mapper.toDomain
+import com.example.thenewsapp.data.mapper.toEntity
 import com.example.thenewsapp.data.remote.NewsApi
 import com.example.thenewsapp.domain.model.Article
 import com.example.thenewsapp.domain.model.NewsResponse
