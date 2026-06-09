@@ -11,5 +11,6 @@ data class ArticleEntity(
     val publishedAt: String?,
     val sourceName: String?,
     val title: String?,
-    val urlToImage: String?
+    val urlToImage: String?,
+    val savedAt: Long
 )

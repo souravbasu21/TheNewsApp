@@ -12,7 +12,7 @@ interface ArticleDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(article: ArticleEntity): Long
 
-    @Query("SELECT * FROM articles")
+    @Query("SELECT * FROM articles ORDER BY savedAt DESC")
     fun getAllArticles(): Flow<List<ArticleEntity>>
 
     @Query("DELETE FROM articles WHERE url = :url")

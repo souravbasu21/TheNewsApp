@@ -11,7 +11,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [ArticleEntity::class],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class ArticleDatabase : RoomDatabase() {
@@ -31,7 +31,8 @@ abstract class ArticleDatabase : RoomDatabase() {
                     publishedAt TEXT,
                     sourceName TEXT,
                     title TEXT,
-                    urlToImage TEXT
+                    urlToImage TEXT,
+                    savedAt INTEGER NOT NULL
                 )
                 """.trimIndent()
             )
@@ -59,6 +60,7 @@ abstract class ArticleDatabase : RoomDatabase() {
                         put("sourceName", cursor.getNullableString(sourceIndex).toSourceName())
                         put("title", cursor.getNullableString(titleIndex))
                         put("urlToImage", cursor.getNullableString(urlToImageIndex))
+                        put("savedAt", System.currentTimeMillis())
                     }
                     db.insert("articles_new", SQLiteDatabase.CONFLICT_REPLACE, values)
                 }
@@ -85,7 +87,7 @@ abstract class ArticleDatabase : RoomDatabase() {
             db.execSQL("ALTER TABLE articles_new RENAME TO articles")
         }
 
-        private val MIGRATION_1_4 = object : Migration(1, 4) {
+        private val MIGRATION_1_5 = object : Migration(1, 5) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 createLeanArticlesTable(db)
                 copyLegacyArticles(db)
@@ -93,7 +95,7 @@ abstract class ArticleDatabase : RoomDatabase() {
             }
         }
 
-        private val MIGRATION_2_4 = object : Migration(2, 4) {
+        private val MIGRATION_2_5 = object : Migration(2, 5) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 createLeanArticlesTable(db)
                 copyLegacyArticles(db)
@@ -101,11 +103,18 @@ abstract class ArticleDatabase : RoomDatabase() {
             }
         }
 
-        private val MIGRATION_3_4 = object : Migration(3, 4) {
+        private val MIGRATION_3_5 = object : Migration(3, 5) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 createLeanArticlesTable(db)
                 copyLegacyArticles(db)
                 replaceArticlesTable(db)
+            }
+        }
+
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE articles ADD COLUMN savedAt INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("UPDATE articles SET savedAt = ${System.currentTimeMillis()} WHERE savedAt = 0")
             }
         }
 
@@ -121,7 +130,7 @@ abstract class ArticleDatabase : RoomDatabase() {
                 ArticleDatabase::class.java,
                 "article_db.db"
             )
-                .addMigrations(MIGRATION_1_4, MIGRATION_2_4, MIGRATION_3_4)
+                .addMigrations(MIGRATION_1_5, MIGRATION_2_5, MIGRATION_3_5, MIGRATION_4_5)
                 .build()
     }
 }

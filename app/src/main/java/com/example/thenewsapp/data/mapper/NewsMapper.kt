@@ -38,6 +38,7 @@ fun Article.toEntity(): ArticleEntity {
         publishedAt = publishedAt,
         sourceName = sourceName,
         title = title,
-        urlToImage = imageUrl
+        urlToImage = imageUrl,
+        savedAt = System.currentTimeMillis()
     )
 }
