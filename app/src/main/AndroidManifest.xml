@@ -16,7 +16,7 @@
         android:theme="@style/Theme.TheNewsApp"
         tools:targetApi="31">
         <activity
-            android:name=".presentation.NewsActivity"
+            android:name=".NewsActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

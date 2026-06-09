@@ -4,11 +4,21 @@ An Android news application written in Kotlin. The app fetches headlines and sea
 
 ## Architecture
 
-The project follows Clean Architecture with three top-level packages under `com.example.thenewsapp`:
+The project follows Clean Architecture with Gradle modules for each layer:
 
-- `data`: Retrofit API, DTOs, Room database, entities, mappers, and repository implementation.
-- `domain`: business models, repository contract, and use cases.
-- `presentation`: Jetpack Compose UI, navigation, theme, screen state helpers, and ViewModel.
+- `:domain`: pure Kotlin module with business models, repository contract, and use cases.
+- `:data`: Android library module with Retrofit API, DTOs, Room database, entities, mappers, and repository implementation.
+- `:presentation`: Android library module with Jetpack Compose UI, navigation, theme, screen state helpers, and ViewModel.
+- `:app`: Android application module with the launcher activity, app resources, and dependency wiring.
+
+Dependency direction:
+
+```text
+:domain
+:data -> :domain
+:presentation -> :domain
+:app -> :data + :domain + :presentation
+```
 
 This keeps framework and data-source details out of the domain layer while allowing the presentation layer to depend on domain use cases instead of concrete data implementations.
 
@@ -43,7 +53,7 @@ Main screens:
 3. Add your NewsAPI key in:
 
 ```text
-app/src/main/java/com/example/thenewsapp/data/remote/ApiConstants.kt
+data/src/main/java/com/example/thenewsapp/data/remote/ApiConstants.kt
 ```
 
 4. Build and run the app on an emulator or physical device.
